@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Photos - RRC Media Portal</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: #111;
+            color: white;
+        }
+
+        h2 {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .gallery {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .photo {
+            position: relative;
+            width: 200px;
+            height: 150px;
+            overflow: hidden;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 2px solid #4af97d;
+        }
+
+        .photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .photo:hover img {
+            transform: scale(1.05);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            flex-direction: column;
+        }
+
+        .modal img {
+            max-width: 90%;
+            max-height: 80%;
+            border-radius: 12px;
+        }
+
+        .three-dot {
+            position: absolute;
+            bottom: 20px;
+            right: 30px;
+            font-size: 26px;
+            cursor: pointer;
+            color: #fff;
+        }
+
+        .three-dot-menu {
+            position: absolute;
+            bottom: 70px;
+            right: 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 10px;
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .three-dot-menu button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .download-btn {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .download-btn:hover {
+            background-color: #218838;
+        }
+
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background-color: #c82333;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 32px;
+            color: white;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Uploaded Photos - Student</h2>
+
+    <div class="gallery">
+        <!-- Static Photos (replace with dynamic ones if needed) -->
+        <div class="photo" onclick="openModal(this)">
+            <img src="/media/uploads/photo1.jpg" alt="Photo">
+        </div>
+        <div class="photo" onclick="openModal(this)">
+            <img src="/media/uploads/photo2.jpg" alt="Photo">
+        </div>
+    </div>
+
+    <!-- Fullscreen Modal -->
+    <div id="photoModal" class="modal" onclick="closeModal()">
+        <span class="close-btn" onclick="closeModal()">×</span>
+        <img id="modalImage" src="" alt="Full View">
+        <span class="three-dot" onclick="toggleMenu(event)">⋮</span>
+
+        <div class="three-dot-menu" id="menuOptions" onclick="event.stopPropagation()">
+            <button class="download-btn" onclick="downloadImage()">Download</button>
+            <button class="delete-btn" onclick="deleteImage()">Delete</button>
+        </div>
+    </div>
+
+    <script>
+        let currentImageSrc = "";
+
+        function openModal(element) {
+            const img = element.querySelector("img");
+            currentImageSrc = img.src;
+            document.getElementById("modalImage").src = img.src;
+            document.getElementById("photoModal").style.display = "flex";
+        }
+
+        function closeModal() {
+            document.getElementById("photoModal").style.display = "none";
+            document.getElementById("menuOptions").style.display = "none";
+        }
+
+        function toggleMenu(event) {
+            event.stopPropagation();
+            const menu = document.getElementById("menuOptions");
+            menu.style.display = (menu.style.display === "flex") ? "none" : "flex";
+        }
+
+        function downloadImage() {
+            const a = document.createElement('a');
+            a.href = currentImageSrc;
+            a.download = currentImageSrc.split('/').pop(); // retain original filename
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function deleteImage() {
+            if (confirm("Are you sure you want to delete this photo?")) {
+                fetch(`/delete_photo?path=${encodeURIComponent(currentImageSrc)}`, {
+                    method: "DELETE"
+                }).then(response => {
+                    if (response.ok) {
+                        alert("Photo deleted successfully.");
+                        location.reload();
+                    } else {
+                        alert("Failed to delete photo.");
+                    }
+                }).catch(err => {
+                    alert("Error deleting photo.");
+                    console.error(err);
+                });
+            }
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>My Uploads - RRC Media Portal</title>
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background-image: url('rrcclg.jpg');
+    background-size: cover;
+    background-position: center;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+.container {
+  background-color: rgba(0, 0, 0, 0.55); /* Increased from 0.4 to 0.55 */
+  padding: 30px 20px;
+  border-radius: 20px;
+  width: 100%;
+  max-width: 600px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-shadow: 0 0 0px rgba(0,0,0,0.3);
+}
+
+  h2 { color: #fff; margin-bottom: 20px; }
+
+  /* Updated button container and buttons */
+  .btn-container {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn {
+    flex: 0 1 180px;
+    height: 48px;
+    background: linear-gradient(135deg, #4f9aff, #1a64d7);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 6px 12px rgba(26, 100, 215, 0.4);
+    transition: all 0.3s ease;
+    user-select: none;
+  }
+
+  .btn:hover {
+    background: linear-gradient(135deg, #1a64d7, #4f9aff);
+    box-shadow: 0 8px 18px rgba(26, 100, 215, 0.6);
+    transform: translateY(-2px);
+  }
+
+  .uploads-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+    width: 100%;
+  }
+  .upload-card {
+    background-color: rgba(0,0,0,0.7);
+    padding: 10px;
+    border-radius: 15px;
+    text-align: center;
+    color: white;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    box-shadow: 0 0 10px rgba(0,0,0,0.3);
+    height: 300px;
+  }
+  .upload-card img,
+  .upload-card video {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  #modalUploadsGrid .upload-card img,
+  #modalUploadsGrid .upload-card video {
+    max-width: 250px;
+    max-height: 200px;
+  }
+  .event-name {
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+
+  /* Updated back button */
+.back-btn {
+  margin: 24px auto 0;  /* top margin + auto left & right for horizontal center */
+  width: 380px;
+  height: 48px;
+  background: linear-gradient(135deg, #28a745, #1e7e34);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 12px rgba(30, 126, 52, 0.4);
+  transition: all 0.3s ease;
+  user-select: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+
+  .back-btn:hover {
+    background: linear-gradient(135deg, #1e7e34, #28a745);
+    box-shadow: 0 8px 18px rgba(30, 126, 52, 0.7);
+    transform: translateY(-2px);
+  }
+
+  .modal {
+    display: none;
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background-color: rgba(0,0,0,0.8);
+    justify-content: center;
+    align-items: center;
+    overflow: auto;
+    z-index: 1000;
+  }
+  .modal-content {
+    background-color: rgba(0,0,0,0.8);
+    padding: 30px;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 900px;
+    max-height: 90vh;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow-y: auto;
+    position: relative;
+  }
+  .close-btn {
+    align-self: flex-end;
+    padding: 8px 16px;
+    background-color: #007bff;
+    border: none;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .close-btn:hover { background-color: #0056b3; }
+
+  /* Preview Modal styles */
+  #previewMediaContainer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* New wrapper around media and 3-dot button */
+  .media-wrapper {
+    position: relative;
+    display: inline-block;
+  }
+
+  #previewMediaContainer img,
+  #previewMediaContainer video {
+    max-width: 90vw;
+    max-height: 80vh;
+    border-radius: 10px;
+    display: block;
+  }
+
+  /* 3-dot button inside preview modal - positioned relative to media */
+  #previewMoreBtn {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    background-color: rgba(0,0,0,0.8);
+    border: none;
+    border-radius: 50%;
+    font-size: 24px;
+    color: white;
+    cursor: pointer;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    user-select: none;
+    transition: background-color 0.3s ease;
+    z-index: 10;
+  }
+  #previewMoreBtn:hover {
+    background-color: rgba(0,0,0,1);
+  }
+
+  /* Action buttons container inside preview modal */
+  #previewActionButtons {
+    display: none;
+    position: absolute;
+    bottom: 60px;
+    right: 10px;
+    background-color: rgba(0,0,0,0.85);
+    border-radius: 10px;
+    padding: 8px;
+    z-index: 1001;
+    flex-direction: column;
+  }
+  #previewActionButtons button {
+    margin: 4px 0;
+    padding: 8px 14px;
+    font-size: 14px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    width: 110px;
+  }
+  #previewDeleteBtn { background-color: #dc3545; color: white; }
+  #previewDeleteBtn:hover { background-color: #c82333; }
+  #previewDownloadBtn { background-color: #28a745; color: white; }
+  #previewDownloadBtn:hover { background-color: #218838; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>My Uploads</h2>
+  <div class="btn-container">
+    <button class="btn" id="photoBtn">📷 Photos</button>
+    <button class="btn" id="videoBtn">🎥 Videos</button>
+  </div>
+  <div class="uploads-grid" id="uploadsGrid"></div>
+  <button class="back-btn" onclick="window.history.back()">⬅ Back</button>
+</div>
+
+<!-- Uploads Modal -->
+<div class="modal" id="uploadsModal">
+  <div class="modal-content">
+    <button class="close-btn" id="closeModal">Close ⬅</button>
+    <div class="uploads-grid" id="modalUploadsGrid"></div>
+  </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal" id="previewModal">
+  <div class="modal-content" id="previewContent" style="align-items: center;">
+    <button class="close-btn" onclick="document.getElementById('previewModal').style.display='none'">Close ⬅</button>
+    <div id="previewMediaContainer">
+      <!-- Media + 3-dot button wrapper -->
+      <div class="media-wrapper">
+        <!-- Media inserted here by JS -->
+        <button id="previewMoreBtn">⋮</button>
+        <div id="previewActionButtons">
+          <button id="previewDeleteBtn">Delete</button>
+          <button id="previewDownloadBtn">Download</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getStorage, ref, listAll, getDownloadURL, deleteObject, getMetadata } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB4YPV_7nCuxekwF61G4aXOVbJS5toYJcI",
+  authDomain: "media-portal-19014.firebaseapp.com",
+  projectId: "media-portal-19014",
+  storageBucket: "media-portal-19014.firebasestorage.app",
+  messagingSenderId: "91663666499",
+  appId: "1:91663666499:web:0ad1ef304d11b38008f3f6",
+  measurementId: "G-CB583TV24V"
+};
+
+const app = initializeApp(firebaseConfig);
+const storage = getStorage(app);
+
+const roll = localStorage.getItem("studentRoll");
+if (!roll) {
+  alert("No student logged in!");
+  window.location.href = "./student_dashboard.html";
+}
+
+const modal = document.getElementById("uploadsModal");
+const modalGrid = document.getElementById("modalUploadsGrid");
+const previewModal = document.getElementById("previewModal");
+const previewMediaContainer = document.getElementById("previewMediaContainer");
+const mediaWrapper = previewMediaContainer.querySelector(".media-wrapper");
+const previewMoreBtn = document.getElementById("previewMoreBtn");
+const previewActionButtons = document.getElementById("previewActionButtons");
+const previewDeleteBtn = document.getElementById("previewDeleteBtn");
+const previewDownloadBtn = document.getElementById("previewDownloadBtn");
+const closeModalBtn = document.getElementById("closeModal");
+
+closeModalBtn.addEventListener("click", () => modal.style.display = "none");
+
+let currentPreviewFileRef = null;
+let currentPreviewUrl = null;
+
+async function showUploads(type) {
+  modal.style.display = "flex";
+  modalGrid.innerHTML = "";
+
+  const folderRef = ref(storage, `student_uploads/${type}/${roll}`);
+  try {
+    const listResult = await listAll(folderRef);
+
+    const eventData = await Promise.all(
+      listResult.prefixes.map(async (eventFolder) => {
+        const filesList = await listAll(eventFolder);
+        const times = await Promise.all(
+          filesList.items.map(async (fileRef) => {
+            const metadata = await getMetadata(fileRef);
+            return new Date(metadata.updated).getTime();
+          })
+        );
+        const maxTime = times.length > 0 ? Math.max(...times) : 0;
+        return { eventFolder, latestTimestamp: maxTime };
+      })
+    );
+
+    eventData.sort((a, b) => b.latestTimestamp - a.latestTimestamp);
+
+    for (const { eventFolder } of eventData) {
+      const eventName = eventFolder.name;
+      const filesList = await listAll(eventFolder);
+
+      const filesWithMeta = await Promise.all(
+        filesList.items.map(async (fileRef) => {
+          const url = await getDownloadURL(fileRef);
+          const metadata = await getMetadata(fileRef);
+          return { fileRef, url, updated: new Date(metadata.updated) };
+        })
+      );
+
+      filesWithMeta.sort((a, b) => b.updated - a.updated);
+
+      for (const { fileRef, url } of filesWithMeta) {
+        // Create upload card
+        const card = document.createElement("div");
+        card.className = "upload-card";
+        card.innerHTML = `
+          <div class="event-name">${eventName}</div>
+          ${type === "photo"
+            ? `<img src="${url}" alt="Photo" class="previewable" />`
+            : `<video src="${url}" class="previewable" muted autoplay loop></video>`
+          }
+        `;
+
+        // Preview on click opens preview modal
+        card.querySelector(".previewable").addEventListener("click", () => {
+          previewModal.style.display = "flex";
+
+          // Clear previous media inside wrapper but keep button & actions
+          mediaWrapper.querySelectorAll("img, video").forEach(el => el.remove());
+
+          if (type === "photo") {
+            const img = document.createElement("img");
+            img.src = url;
+            mediaWrapper.insertBefore(img, previewMoreBtn);
+          } else {
+            const video = document.createElement("video");
+            video.src = url;
+            video.controls = true;
+            mediaWrapper.insertBefore(video, previewMoreBtn);
+          }
+
+          currentPreviewFileRef = fileRef;
+          currentPreviewUrl = url;
+
+          previewActionButtons.style.display = "none";
+        });
+
+        modalGrid.appendChild(card);
+      }
+    }
+  } catch (err) {
+    modalGrid.innerHTML = `<p>No uploads found!</p>`;
+    console.error(err);
+  }
+}
+
+// Toggle 3-dot menu
+previewMoreBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (previewActionButtons.style.display === "flex") {
+    previewActionButtons.style.display = "none";
+  } else {
+    previewActionButtons.style.display = "flex";
+  }
+});
+
+// Delete
+previewDeleteBtn.addEventListener("click", async () => {
+  if (!currentPreviewFileRef) return;
+  if (confirm("Are you sure you want to delete this file?")) {
+    try {
+      await deleteObject(currentPreviewFileRef);
+      alert("Deleted successfully!");
+      previewModal.style.display = "none";
+
+      [...modalGrid.children].forEach(card => {
+        const previewable = card.querySelector(".previewable");
+        if (previewable && previewable.src === currentPreviewUrl) {
+          card.remove();
+        }
+      });
+    } catch (err) {
+      alert("Error deleting file.");
+      console.error(err);
+    }
+  }
+});
+//Download
+// Handle download button click
+previewDownloadBtn.addEventListener("click", async () => {
+  if (!currentPreviewUrl) return;
+
+  try {
+    // Fetch the file as a Blob
+    const response = await fetch(currentPreviewUrl);
+    const blob = await response.blob();
+
+    // Create temporary Blob URL
+    const url = URL.createObjectURL(blob);
+
+    // Extract and decode the filename
+    const urlParts = currentPreviewUrl.split('/');
+    let fileName = urlParts[urlParts.length - 1].split('?')[0] || 'download';
+    fileName = decodeURIComponent(fileName);
+
+    // Create anchor and download
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+
+    // Cleanup
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    // ✅ Show a toast message instead of alert
+    showToast(`✅ Downloaded: ${fileName}`);
+    
+  } catch (error) {
+    showToast("❌ Download failed. Please try again.");
+    console.error("Download error:", error);
+  }
+});
+
+
+
+// Hide preview modal if user clicks outside
+previewModal.addEventListener("click", (e) => {
+  if (e.target === previewModal) {
+    previewModal.style.display = "none";
+  }
+});
+
+document.getElementById("photoBtn").addEventListener("click", () => {
+  showUploads("photo");
+});
+document.getElementById("videoBtn").addEventListener("click", () => {
+  showUploads("video");
+});
+</script>
+
+</body>
+</html>

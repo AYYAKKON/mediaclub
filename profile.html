@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Profile - RRC Media Portal</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-image: url('rrcclg.jpg');
+      background-size: cover;
+      background-position: center;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .profile-card {
+      background-color: rgba(0, 0, 0, 0.75);
+      padding: 40px;
+      border-radius: 20px;
+      color: #fff;
+      text-align: left;
+      width: 400px;
+      box-shadow: 0 0 25px rgba(0,0,0,0.7);
+    }
+
+    .profile-card h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 28px;
+    }
+
+    .profile-row {
+      display: grid;
+      grid-template-columns: 1fr auto 2fr;
+      align-items: center;
+      margin: 10px 0;
+      font-size: 18px;
+    }
+
+    .label {
+      text-align: left;
+    }
+
+    .colon {
+      text-align: center;
+      padding: 0 5px;
+    }
+
+    .value {
+      text-align: left;
+    }
+
+    .back-btn {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background-color: #28a745;
+      border: none;
+      color: white;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: block;
+      width: 100%;
+    }
+
+    .back-btn:hover {
+      background-color: #218838;
+    }
+  </style>
+</head>
+<body>
+
+<div class="profile-card" id="profileCard">
+  <h2>Student Profile</h2>
+
+  <div class="profile-row">
+    <span class="label">Name</span>
+    <span class="colon">:</span>
+    <span class="value" id="nameValue"></span>
+  </div>
+  <div class="profile-row">
+    <span class="label">Roll</span>
+    <span class="colon">:</span>
+    <span class="value" id="rollValue"></span>
+  </div>
+  <div class="profile-row">
+    <span class="label">DOB</span>
+    <span class="colon">:</span>
+    <span class="value" id="dobValue"></span>
+  </div>
+  <div class="profile-row">
+    <span class="label">Email</span>
+    <span class="colon">:</span>
+    <span class="value" id="emailValue"></span>
+  </div>
+  <div class="profile-row">
+    <span class="label">Photo Uploads</span>
+    <span class="colon">:</span>
+    <span class="value" id="photoCount">Loading...</span>
+  </div>
+  <div class="profile-row">
+    <span class="label">Video Uploads</span>
+    <span class="colon">:</span>
+    <span class="value" id="videoCount">Loading...</span>
+  </div>
+
+  <button class="back-btn" id="backBtn">⬅ Back</button>
+</div>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getFirestore,
+    doc,
+    getDoc
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import {
+    getStorage,
+    ref,
+    listAll,
+    getMetadata
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB4YPV_7nCuxekwF61G4aXOVbJS5toYJcI",
+  authDomain: "media-portal-19014.firebaseapp.com",
+  projectId: "media-portal-19014",
+  storageBucket: "media-portal-19014.firebasestorage.app",
+  messagingSenderId: "91663666499",
+  appId: "1:91663666499:web:0ad1ef304d11b38008f3f6",
+  measurementId: "G-CB583TV24V"
+};
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const storage = getStorage(app);
+
+  const roll = localStorage.getItem("studentRoll");
+  if (!roll) {
+    alert("No student selected. Redirecting...");
+    window.location.href = "./student_dashboard.html";
+  }
+
+  async function loadStudentProfile() {
+    try {
+      const docRef = doc(db, "approved_students", roll);
+      const docSnap = await getDoc(docRef);
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        document.getElementById("nameValue").innerText = data.name || "-";
+        document.getElementById("rollValue").innerText = data.roll || "-";
+        document.getElementById("dobValue").innerText = data.dob || "-";
+        document.getElementById("emailValue").innerText = data.email || "-";
+      } else {
+        alert("Student not found.");
+        window.location.href = "./student_dashboard.html";
+      }
+
+      await countUploads();
+
+    } catch (err) {
+      console.error("Error loading profile:", err);
+      alert("Error loading profile.");
+    }
+  }
+
+  async function countUploads() {
+    const photoFolderRef = ref(storage, `student_uploads/photo/${roll}`);
+    const videoFolderRef = ref(storage, `student_uploads/video/${roll}`);
+
+    let photoCount = 0;
+    let videoCount = 0;
+
+    try {
+      // 📸 Count photos
+      const photoEvents = await listAll(photoFolderRef);
+      for (const folderRef of photoEvents.prefixes) {
+        const fileList = await listAll(folderRef);
+        for (const fileRef of fileList.items) {
+          const metadata = await getMetadata(fileRef);
+          if (metadata.contentType && metadata.contentType.startsWith("image/")) {
+            photoCount++;
+          }
+        }
+      }
+
+      // 🎥 Count videos
+      const videoEvents = await listAll(videoFolderRef);
+      for (const folderRef of videoEvents.prefixes) {
+        const fileList = await listAll(folderRef);
+        for (const fileRef of fileList.items) {
+          const metadata = await getMetadata(fileRef);
+          if (metadata.contentType && metadata.contentType.startsWith("video/")) {
+            videoCount++;
+          }
+        }
+      }
+
+      document.getElementById("photoCount").innerText = photoCount;
+      document.getElementById("videoCount").innerText = videoCount;
+
+    } catch (err) {
+      console.error("Error counting uploads:", err);
+      document.getElementById("photoCount").innerText = "Error";
+      document.getElementById("videoCount").innerText = "Error";
+    }
+  }
+
+  document.getElementById("backBtn").addEventListener("click", () => {
+    window.location.href = "./student_dashboard.html";
+  });
+
+  loadStudentProfile();
+</script>
+
+
+</body>
+</html>

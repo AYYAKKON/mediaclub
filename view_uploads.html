@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>View Uploads - RRC Media Portal</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-image: url('bg.jpg');
+      background-size: cover;
+      background-position: center;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+    }
+
+    .container {
+      background-color: rgba(0, 0, 0, 0.85);
+      padding: 40px;
+      border-radius: 16px;
+      width: 95%;
+      max-width: 1000px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(255,255,255,0.1);
+      overflow-y: auto;
+      max-height: 90vh;
+      position: relative;
+      z-index: 0;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+      font-size: 26px;
+    }
+
+    h4 {
+      margin-top: 0;
+      margin-bottom: 30px;
+      font-size: 18px;
+      color: #ccc;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: rgba(255, 255, 255, 0.05);
+      margin-bottom: 10px;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #444;
+      text-align: center;
+    }
+
+    th {
+      background-color: rgba(0, 123, 255, 0.8);
+      color: white;
+    }
+
+    tr:nth-child(even) {
+      background-color: rgba(255, 255, 255, 0.03);
+    }
+
+    .btn-back {
+      margin-top: 20px;
+      display: inline-block;
+      padding: 10px 18px;
+      background-color: #6c757d;
+      color: white;
+      text-decoration: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .btn-back:hover {
+      background-color: #5a6268;
+    }
+
+    button {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 5px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-photo {
+      background-color: #28a745; /* green */
+      color: white;
+    }
+
+    .btn-video {
+      background-color: #17a2b8; /* teal */
+      color: white;
+    }
+
+    /* Modal overlay and box for media grid */
+    #profile-box {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: rgba(0, 0, 0, 0.85);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+      overflow-y: auto;
+      padding: 30px 20px;
+      flex-direction: column;
+    }
+
+    #profile-box.active {
+      display: flex;
+    }
+
+    #profile-content {
+      background-color: rgba(0, 0, 0, 0.95);
+      padding: 20px 30px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 700px;
+      box-shadow: 0 0 15px #007bff;
+      text-align: left;
+      color: #fff;
+      position: relative;
+      font-size: 17px;
+      max-height: 80vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #profile-content h3 {
+      margin-top: 0;
+      margin-bottom: 20px;
+      font-size: 26px;
+      color: #00aaff;
+      text-align: center;
+    }
+
+    /* Close button */
+    #profile-close {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      background: none;
+      border: none;
+      color: #00aaff;
+      font-size: 26px;
+      cursor: pointer;
+      font-weight: bold;
+      line-height: 1;
+      user-select: none;
+    }
+
+    #profile-close:hover {
+      color: #0088cc;
+    }
+
+    /* Media grid container */
+   #media-container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  width: 100%;
+  justify-items: center;
+}
+
+
+    .media-card {
+  background-color: rgba(255,255,255,0.05);
+  border-radius: 8px;
+  box-shadow: 0 0 8px #00aaff;
+  cursor: pointer;
+  overflow: hidden;
+  max-width: 220px;
+  max-height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: transform 0.2s ease;
+}
+
+
+    .media-card:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px #00ccff;
+    }
+
+.media-card img,
+.media-card video {
+  width: 220px;
+  height: 160px;
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
+}
+
+
+
+
+    /* Fullscreen single media modal */
+    #single-media-modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: rgba(0,0,0,0.95);
+      z-index: 10000;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    #single-media-modal.active {
+      display: flex;
+    }
+#single-media-container {
+  max-width: 90vw;
+  max-height: 80vh;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+
+
+    #single-media-container img,
+    #single-media-container video {
+      max-width: 100%;
+      max-height: 80vh;
+      border-radius: 12px;
+      box-shadow: 0 0 20px #00aaff;
+      user-select: none;
+    }
+
+    #single-media-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: none;
+      border: none;
+      color: #00aaff;
+      font-size: 32px;
+      cursor: pointer;
+      font-weight: bold;
+      user-select: none;
+      z-index: 10;
+    }
+
+    #single-media-close:hover {
+      color: #0088cc;
+    }
+
+    /* 3-dot menu button */
+#menu-button {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background: rgba(0, 0, 0, 0.6);
+  border: none;
+  color: #fff;
+  font-size: 24px;
+  cursor: pointer;
+  user-select: none;
+  z-index: 5;
+  font-weight: bold;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+
+
+    #menu-button:hover {
+      color: #0088cc;
+    }
+
+    /* Dropdown menu */
+    #dropdown-menu {
+      position: absolute;
+      top: 50px;
+      right: 50px;
+      background-color: rgba(0,0,0,0.9);
+      border: 1px solid #00aaff;
+      border-radius: 8px;
+      min-width: 130px;
+      box-shadow: 0 0 10px #00aaff;
+      display: none;
+      flex-direction: column;
+      z-index: 10001;
+    }
+
+    #dropdown-menu.active {
+      display: flex;
+    }
+
+    #dropdown-menu button {
+      background: none;
+      border: none;
+      color: #00aaff;
+      padding: 12px 15px;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      font-size: 16px;
+    }
+
+    #dropdown-menu button:hover {
+      background-color: #005f9e;
+      color: #fff;
+    }
+
+    /* Message box below table for showing photo/video counts */
+    #message-box {
+      margin-top: 10px;
+      padding: 12px 20px;
+      background-color: rgba(0, 123, 255, 0.8);
+      color: white;
+      border-radius: 8px;
+      font-weight: bold;
+      min-height: 28px;
+      display: none;
+      user-select: none;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>All Registered Students</h2>
+    <h4 id="total-count">Loading count...</h4>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Roll Number</th>
+          <th>Name</th>
+          <th>Email ID</th>
+          <th>Photo</th>
+          <th>Video</th>
+        </tr>
+      </thead>
+      <tbody id="students-tbody">
+        <tr><td colspan="5">Loading...</td></tr>
+      </tbody>
+    </table>
+
+    <!-- Message box to show photo/video counts or info -->
+    <div id="message-box" role="alert" aria-live="polite"></div>
+
+    <a href="./staff_dashboard.html" class="btn-back">⬅ Back to Dashboard</a>
+  </div>
+
+  <!-- Modal for Media Grid -->
+  <div id="profile-box" role="dialog" aria-modal="true" aria-labelledby="profile-title" aria-describedby="profile-desc">
+    <div id="profile-content">
+      <button id="profile-close" aria-label="Close Media Grid">&times;</button>
+      <h3 id="profile-title">Student Media</h3>
+      <div id="media-container" aria-live="polite" aria-relevant="additions"></div>
+    </div>
+  </div>
+
+  <!-- Fullscreen single media modal -->
+  <div id="single-media-modal" role="dialog" aria-modal="true" aria-label="Media viewer">
+  <button id="single-media-close" aria-label="Close media viewer">&times;</button>
+  <button id="menu-button" aria-haspopup="true" aria-expanded="false" aria-label="Open media options">&#x22EE;</button>
+  <div id="dropdown-menu" role="menu">
+    <button id="download-btn" role="menuitem">Download</button>
+    <button id="delete-btn" role="menuitem">Delete</button>
+  </div>
+  <div id="single-media-container"></div>
+  <div id="event-name-label" style="margin-top: 15px; color: #00aaff; font-size: 18px; font-weight: bold;"></div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    getDocs,
+    doc,
+    getDoc
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  import {
+    getStorage,
+    ref,
+    listAll,
+    getDownloadURL,
+    deleteObject,
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyB4YPV_7nCuxekwF61G4aXOVbJS5toYJcI",
+    authDomain: "media-portal-19014.firebaseapp.com",
+    projectId: "media-portal-19014",
+    storageBucket: "media-portal-19014.firebasestorage.app",
+    messagingSenderId: "91663666499",
+    appId: "1:91663666499:web:0ad1ef304d11b38008f3f6",
+    measurementId: "G-CB583TV24V"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const storage = getStorage(app);
+
+  let currentMediaList = [];
+  let currentMediaType = "";
+  let currentRoll = "";
+  let currentDocId = "";
+
+  const profileBox = document.getElementById("profile-box");
+  const profileClose = document.getElementById("profile-close");
+  const mediaContainer = document.getElementById("media-container");
+  const profileTitle = document.getElementById("profile-title");
+  const messageBox = document.getElementById("message-box");
+
+  const singleMediaModal = document.getElementById("single-media-modal");
+  const singleMediaContainer = document.getElementById("single-media-container");
+  const singleMediaClose = document.getElementById("single-media-close");
+  const menuButton = document.getElementById("menu-button");
+  const dropdownMenu = document.getElementById("dropdown-menu");
+  const downloadBtn = document.getElementById("download-btn");
+  const deleteBtn = document.getElementById("delete-btn");
+
+  // Utility: Clear children of an element
+  function clearElement(el) {
+    while (el.firstChild) el.removeChild(el.firstChild);
+  }
+
+  // Load and show students list
+  async function loadStudents() {
+    const tableBody = document.querySelector("#students-tbody");
+    const countLabel = document.getElementById("total-count");
+    messageBox.style.display = "none";
+    messageBox.textContent = "";
+    tableBody.innerHTML = "";
+    countLabel.textContent = "Loading...";
+
+    try {
+      const snapshot = await getDocs(collection(db, "approved_students"));
+      const total = snapshot.size;
+      countLabel.textContent = `Total Students: ${total}`;
+
+      if (total === 0) {
+        tableBody.innerHTML = '<tr><td colspan="5">No students found.</td></tr>';
+        return;
+      }
+
+      snapshot.forEach((docSnap) => {
+        const student = docSnap.data();
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+          <td>${student.roll || "-"}</td>
+          <td>${student.name || "-"}</td>
+          <td>${student.email || "-"}</td>
+          <td><button class="btn-photo" data-id="${docSnap.id}" data-roll="${student.roll || docSnap.id}">Photo</button></td>
+          <td><button class="btn-video" data-id="${docSnap.id}" data-roll="${student.roll || docSnap.id}">Video</button></td>
+        `;
+
+        tableBody.appendChild(tr);
+      });
+
+      // Add event listeners for buttons
+      document.querySelectorAll(".btn-photo").forEach(btn => {
+        btn.addEventListener("click", () => {
+          loadMediaGrid(btn.dataset.id, btn.dataset.roll, "photo");
+        });
+      });
+
+      document.querySelectorAll(".btn-video").forEach(btn => {
+        btn.addEventListener("click", () => {
+          loadMediaGrid(btn.dataset.id, btn.dataset.roll, "video");
+        });
+      });
+
+    } catch (err) {
+      console.error("Error loading students:", err);
+      tableBody.innerHTML = `<tr><td colspan="5">Error loading students</td></tr>`;
+      countLabel.textContent = "Failed to load students.";
+    }
+  }
+
+  // List all media files for a student and show grid modal
+  async function loadMediaGrid(docId, roll, mediaType) {
+    currentMediaList = [];
+    currentMediaType = mediaType;
+    currentRoll = roll;
+    currentDocId = docId;
+
+    profileTitle.textContent = mediaType === "photo" ? "Photo Uploads" : "Video Uploads";
+    profileBox.classList.add("active");
+    mediaContainer.innerHTML = "Loading...";
+    messageBox.style.display = "none";
+    messageBox.textContent = "";
+
+    try {
+      // Get student name for title
+      const docRef = doc(db, "approved_students", docId);
+      const docSnap = await getDoc(docRef);
+      let studentName = roll;
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        studentName = data.name || roll;
+      }
+      profileTitle.textContent = `${mediaType === "photo" ? "Photo" : "Video"} Uploads for "${studentName}"`;
+
+      const folderRef = ref(storage, `student_uploads/${mediaType}/${roll}`);
+
+      clearElement(mediaContainer);
+
+      async function listAllFiles(folderRef) {
+        let files = [];
+
+        try {
+          const listResult = await listAll(folderRef);
+
+          for (const itemRef of listResult.items) {
+            const url = await getDownloadURL(itemRef);
+            files.push({ url, name: itemRef.name, ref: itemRef });
+          }
+
+          for (const prefixRef of listResult.prefixes) {
+            const subFiles = await listAllFiles(prefixRef);
+            files = files.concat(subFiles);
+          }
+        } catch (err) {
+          // No folder or no files
+          console.warn("Error listing files:", err);
+        }
+
+        return files;
+      }
+
+      currentMediaList = await listAllFiles(folderRef);
+
+      if (currentMediaList.length === 0) {
+        mediaContainer.innerHTML = `<p style="text-align:center; color:#aaa;">No ${mediaType} uploads found for this student.</p>`;
+        return;
+      }
+
+      // Create cards for each media
+      currentMediaList.forEach((file, index) => {
+        const card = document.createElement("div");
+        card.className = "media-card";
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+        card.setAttribute("aria-label", `${mediaType} upload: ${file.name}`);
+
+        if (mediaType === "photo") {
+          const img = document.createElement("img");
+          img.src = file.url;
+          img.alt = file.name;
+          img.title = file.name;
+          img.loading = "lazy";
+          card.appendChild(img);
+        } else {
+          const video = document.createElement("video");
+          video.src = file.url;
+          video.title = file.name;
+          video.muted = true;
+          video.loop = true;
+          video.playsInline = true;
+          video.autoplay = true;
+          card.appendChild(video);
+        }
+
+        card.addEventListener("click", () => {
+          openSingleMediaModal(index);
+        });
+
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openSingleMediaModal(index);
+          }
+        });
+
+        mediaContainer.appendChild(card);
+      });
+
+    } catch (error) {
+      console.error("Error loading media grid:", error);
+      mediaContainer.innerHTML = `<p style="text-align:center; color:#f88;">Failed to load media.</p>`;
+    }
+  }
+
+  // Close media grid modal
+  profileClose.addEventListener("click", () => {
+    profileBox.classList.remove("active");
+    clearElement(mediaContainer);
+  });
+
+  // Fullscreen single media modal logic
+  let currentMediaIndex = -1;
+
+  function openSingleMediaModal(index) {
+    if (index < 0 || index >= currentMediaList.length) return;
+
+    currentMediaIndex = index;
+    clearElement(singleMediaContainer);
+    dropdownMenu.classList.remove("active");
+    menuButton.setAttribute("aria-expanded", "false");
+
+    const file = currentMediaList[index];
+    const mediaEl = document.createElement(currentMediaType === "photo" ? "img" : "video");
+    mediaEl.src = file.url;
+    mediaEl.alt = file.name;
+    mediaEl.setAttribute("aria-label", file.name);
+    if (currentMediaType === "video") {
+      mediaEl.controls = true;
+      mediaEl.autoplay = true;
+      mediaEl.loop = true;
+      mediaEl.muted = true;
+      mediaEl.playsInline = true;
+    }
+
+    singleMediaContainer.appendChild(mediaEl);
+    singleMediaModal.classList.add("active");
+    menuButton.focus();
+  }
+
+  // Close single media modal
+  singleMediaClose.addEventListener("click", () => {
+    singleMediaModal.classList.remove("active");
+    clearElement(singleMediaContainer);
+    dropdownMenu.classList.remove("active");
+    menuButton.setAttribute("aria-expanded", "false");
+    menuButton.blur();
+  });
+
+  // Toggle dropdown menu
+  menuButton.addEventListener("click", () => {
+    const expanded = menuButton.getAttribute("aria-expanded") === "true";
+    if (expanded) {
+      dropdownMenu.classList.remove("active");
+      menuButton.setAttribute("aria-expanded", "false");
+    } else {
+      dropdownMenu.classList.add("active");
+      menuButton.setAttribute("aria-expanded", "true");
+      downloadBtn.focus();
+    }
+  });
+
+  // Close dropdown menu on outside click
+  document.addEventListener("click", (e) => {
+    if (!menuButton.contains(e.target) && !dropdownMenu.contains(e.target)) {
+      dropdownMenu.classList.remove("active");
+      menuButton.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  downloadBtn.addEventListener("click", async () => {
+  if (currentMediaIndex === -1) return;
+  const file = currentMediaList[currentMediaIndex];
+
+  try {
+    // Fetch the file from the URL as a Blob (binary large object)
+    const response = await fetch(file.url, { mode: 'cors' });
+    if (!response.ok) throw new Error("Failed to fetch the file");
+
+    const blob = await response.blob();
+
+    // Create a temporary URL for the Blob object
+    const blobUrl = URL.createObjectURL(blob);
+
+    // Create a hidden anchor element and set its href to the Blob URL
+    const a = document.createElement("a");
+    a.href = blobUrl;
+
+    // Set the download attribute with the filename or a default name
+    a.download = file.name || "download";
+
+    // Append the anchor to the document and programmatically click it to start download
+    document.body.appendChild(a);
+    a.click();
+
+    // Cleanup: remove the anchor and revoke the Blob URL to free memory
+    document.body.removeChild(a);
+    URL.revokeObjectURL(blobUrl);
+
+    // Close the dropdown menu and update accessibility attributes if applicable
+    if (dropdownMenu) dropdownMenu.classList.remove("active");
+    if (menuButton) menuButton.setAttribute("aria-expanded", "false");
+
+  } catch (error) {
+    // Show an alert and log error if the download fails
+    alert("Download failed! " + error.message);
+    console.error("Download error:", error);
+  }
+});
+
+
+  // Delete current media from Firebase Storage
+  deleteBtn.addEventListener("click", async () => {
+    if (currentMediaIndex === -1) return;
+
+    const file = currentMediaList[currentMediaIndex];
+
+    const confirmed = confirm(`Are you sure you want to delete this file?\n${file.name}`);
+    if (!confirmed) return;
+
+    try {
+      await deleteObject(file.ref);
+      alert(`Deleted: ${file.name}`);
+
+      // Remove from currentMediaList
+      currentMediaList.splice(currentMediaIndex, 1);
+
+      // Close single media modal if no more media
+      if (currentMediaList.length === 0) {
+        singleMediaModal.classList.remove("active");
+        clearElement(singleMediaContainer);
+        dropdownMenu.classList.remove("active");
+        menuButton.setAttribute("aria-expanded", "false");
+        profileBox.classList.remove("active");
+        // Reload the grid empty state
+        loadMediaGrid(currentDocId, currentRoll, currentMediaType);
+        return;
+      }
+
+      // Show next media if possible, else previous
+      let newIndex = currentMediaIndex;
+      if (newIndex >= currentMediaList.length) {
+        newIndex = currentMediaList.length - 1;
+      }
+      openSingleMediaModal(newIndex);
+      loadMediaGrid(currentDocId, currentRoll, currentMediaType);
+
+    } catch (err) {
+      console.error("Delete error:", err);
+      alert("Failed to delete file.");
+    }
+
+    dropdownMenu.classList.remove("active");
+    menuButton.setAttribute("aria-expanded", "false");
+  });
+
+  // Keyboard shortcuts for single media modal (Esc closes modal)
+  document.addEventListener("keydown", (e) => {
+    if (singleMediaModal.classList.contains("active")) {
+      if (e.key === "Escape") {
+        singleMediaModal.classList.remove("active");
+        clearElement(singleMediaContainer);
+        dropdownMenu.classList.remove("active");
+        menuButton.setAttribute("aria-expanded", "false");
+      }
+    }
+
+    if (profileBox.classList.contains("active")) {
+      if (e.key === "Escape") {
+        profileBox.classList.remove("active");
+        clearElement(mediaContainer);
+      }
+    }
+  });
+
+  // Initialize
+  loadStudents();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Staff Dashboard - RRC Media Portal</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background-image: url('rrcclg.jpg');
+            background-size: cover;
+            background-position: center;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .container {
+            background-color: rgba(0, 0, 0, 0.6);
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 900px;
+            text-align: center;
+            box-shadow: 0px 0px 25px rgba(0, 0, 0, 0.7);
+        }
+
+        .logo-wrapper {
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            object-fit: cover;
+            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.4);
+        }
+
+        h2 {
+            color: #fff;
+            font-size: 32px;
+            margin-bottom: 30px;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            justify-items: center;
+        }
+
+        .card {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            width: 220px;
+            color: #fff;
+            font-size: 18px;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+            background-color: rgba(40, 167, 69, 0.8);
+        }
+
+        .card a {
+            text-decoration: none;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .logout-btn {
+            margin-top: 40px;
+            padding: 12px 24px;
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+            transition: background-color 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background-color: #c82333;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Logo -->
+        <div class="logo-wrapper">
+            <img src="MEDIALOGO.jpg" alt="RRC Logo" class="logo">
+        </div>
+
+        <!-- Title -->
+        <h2>Welcome, Staff</h2>
+
+        <!-- 2x2 Card Grid -->
+        <div class="card-grid">
+            <div class="card"><a href="approve_students.html">✅ Requested Students</a></div>
+            <!-- <div class="card"><a href="remove_students.html">🗑 Remove Students</a></div> -->
+            <div class="card"><a href="view_uploads.html">📁 View Uploads</a></div>
+            <div class="card"><a href="./total_members.html">👥 Total Members</a></div>
+        </div>
+
+        <!-- 🚪 Logout Button -->
+        <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+    </div>
+
+    <!-- JavaScript for logout redirection -->
+    <script>
+        function logout() {
+            window.location.href = "index.html";
+        }
+    </script>
+
+</body>
+</html>

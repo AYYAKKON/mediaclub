@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Approve Students - RRC Media Portal</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-image: url('bg.jpg');
+      background-size: cover;
+      background-position: center;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .container {
+      background-color: rgba(0, 0, 0, 0.7);
+      margin: 40px auto;
+      padding: 30px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 900px;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.6);
+      color: white;
+    }
+
+    h2 {
+      text-align: center;
+      color: #fff;
+      font-size: 30px;
+      margin-bottom: 30px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    th, td {
+      padding: 12px 15px;
+      text-align: center;
+      color: #fff;
+    }
+
+    th {
+      background-color: #28a745;
+    }
+
+    tr:nth-child(even) {
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .approve {
+      background-color: #28a745;
+      color: white;
+    }
+
+    .reject {
+      background-color: #dc3545;
+      color: white;
+    }
+
+    .btn:hover {
+      opacity: 0.9;
+    }
+
+    .message {
+      text-align: center;
+      font-size: 16px;
+      font-weight: bold;
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .message.success {
+      background-color: #28a745;
+      color: #fff;
+    }
+
+    .message.error {
+      background-color: #dc3545;
+      color: #fff;
+    }
+
+    .btn-back {
+      display: inline-block;
+      margin-top: 30px;
+      padding: 10px 20px;
+      background-color: #6c757d;
+      color: white;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: bold;
+      transition: background-color 0.3s ease-in-out;
+    }
+
+    .btn-back:hover {
+      background-color: #5a6268;
+    }
+
+    .back-container {
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Approve Registered Students</h2>
+    <div id="messageBox" class="message"></div>
+    <table id="students-table">
+      <thead>
+        <tr>
+          <th>Roll No</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Approve</th>
+          <th>Reject</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Rows will be loaded here -->
+      </tbody>
+    </table>
+
+    <div class="back-container">
+      <a href="./staff_dashboard.html" class="btn-back">⬅ Back to Dashboard</a>
+    </div>
+  </div>
+
+  <!-- ✅ Firebase JS SDK (v9 compatibility with namespaced syntax) -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+
+  <script>
+    // ✅ Your Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyB4YPV_7nCuxekwF61G4aXOVbJS5toYJcI",
+      authDomain: "media-portal-19014.firebaseapp.com",
+      projectId: "media-portal-19014",
+      storageBucket: "media-portal-19014.appspot.com",
+      messagingSenderId: "91663666499",
+      appId: "1:91663666499:web:0ad1ef304d11b38008f3f6",
+      measurementId: "G-CB583TV24V"
+    };
+
+    // ✅ Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const messageBox = document.getElementById("messageBox");
+
+    function showMessage(text, type = "success") {
+      messageBox.textContent = text;
+      messageBox.className = `message ${type}`;
+      messageBox.style.display = "block";
+      setTimeout(() => {
+        messageBox.style.display = "none";
+      }, 3000);
+    }
+
+    async function loadPendingStudents() {
+      const tbody = document.querySelector("#students-table tbody");
+      tbody.innerHTML = "";
+
+      try {
+        const snapshot = await db.collection("students").get();
+
+        if (snapshot.empty) {
+          tbody.innerHTML = `<tr><td colspan="5">No students found.</td></tr>`;
+          return;
+        }
+
+        snapshot.forEach((doc) => {
+          const data = doc.data();
+          const roll = doc.id;
+
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td>${roll}</td>
+            <td>${data.name || '-'}</td>
+            <td>${data.email || '-'}</td>
+            <td><button class="btn approve">Approve</button></td>
+            <td><button class="btn reject">Reject</button></td>
+          `;
+
+          // ✅ Modified only this part to add approvedAt timestamp
+          row.querySelector(".approve").onclick = async () => {
+            try {
+              const approvedData = {
+                ...data,
+                approvedAt: firebase.firestore.Timestamp.now()
+              };
+
+              await db.collection("approved_students").doc(roll).set(approvedData);
+              await db.collection("students").doc(roll).delete();
+              row.remove();
+              showMessage(`✅ ${roll} approved successfully.`);
+            } catch (err) {
+              console.error("❌ Error approving:", err);
+              showMessage("Error approving student.", "error");
+            }
+          };
+
+          row.querySelector(".reject").onclick = async () => {
+            try {
+              await db.collection("students").doc(roll).delete();
+              row.remove();
+              showMessage(`❌ ${roll} rejected.`);
+            } catch (err) {
+              console.error("❌ Error rejecting:", err);
+              showMessage("Error rejecting student.", "error");
+            }
+          };
+
+          tbody.appendChild(row);
+        });
+      } catch (error) {
+        console.error("Error loading students:", error);
+        tbody.innerHTML = `<tr><td colspan="5">Failed to load students.</td></tr>`;
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadPendingStudents);
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>RRC Media Portal</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background-image: url('rrcclg.jpg'); /* 🔁 Background */
+            background-size: cover;
+            background-position: center;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .overlay {
+            background-color: rgba(0, 0, 0, 0.6); /* Semi-transparent black */
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        /* ✅ LOGO OUTER CIRCLE BOX */
+        .logo-wrapper {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0px 0px 10px rgba(255,255,255,0.4);
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid #ffffff;
+            display: block;
+        }
+
+        h1 {
+            color: #ffffff;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        p {
+            color: #e0e0e0;
+            font-size: 18px;
+            margin-bottom: 40px;
+        }
+
+        .login-buttons a {
+            display: inline-block;
+            margin: 20px;
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+            background-color: #28a745;
+            border-radius: 12px;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+            box-shadow: 0px 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .login-buttons a:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay">
+        <!-- ✅ LOGO inside white outer circle box -->
+        <div class="logo-wrapper">
+            <img src="MEDIALOGO.jpg" alt="RRC Logo" class="logo">
+        </div>
+
+        <h1>Welcome to RRC Media Portal</h1>
+        <p>Select your role to continue</p>
+
+        <div class="login-buttons">
+            <a href="student_login.html">🎓 Student Login</a>
+            <a href="staff_login.html">👨‍🏫 Staff Login</a>
+        </div>
+    </div>
+<script type="module" src="./main.js"></script>
+<script type="module" src="./login.js"></script>
+</body>
+</html> 

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Total Members - RRC Media Portal</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-image: url('bg.jpg');
+      background-size: cover;
+      background-position: center;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+    }
+
+    .container {
+      background-color: rgba(0, 0, 0, 0.85);
+      padding: 40px;
+      border-radius: 16px;
+      width: 95%;
+      max-width: 1000px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(255,255,255,0.1);
+      overflow-y: auto;
+      max-height: 90vh;
+      position: relative;
+      z-index: 0;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+      font-size: 26px;
+    }
+
+    h4 {
+      margin-top: 0;
+      margin-bottom: 30px;
+      font-size: 18px;
+      color: #ccc;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: rgba(255, 255, 255, 0.05);
+      margin-bottom: 30px;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #444;
+      text-align: center;
+    }
+
+    th {
+      background-color: rgba(0, 123, 255, 0.8);
+      color: white;
+    }
+
+    tr:nth-child(even) {
+      background-color: rgba(255, 255, 255, 0.03);
+    }
+
+    .btn-back {
+      margin-top: 20px;
+      display: inline-block;
+      padding: 10px 18px;
+      background-color: #6c757d;
+      color: white;
+      text-decoration: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .btn-back:hover {
+      background-color: #5a6268;
+    }
+
+    button {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 5px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-detail {
+      background-color: #007bff;
+      color: white;
+    }
+
+    .btn-remove {
+      background-color: #dc3545;
+      color: white;
+    }
+
+    /* Modal overlay and box for profile */
+    #profile-box {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: rgba(0, 0, 0, 0.7);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #profile-box.active {
+      display: flex;
+    }
+
+    #profile-content {
+      background-color: rgba(0, 0, 0, 0.95);
+      padding: 30px 40px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 480px;
+      box-shadow: 0 0 15px #007bff;
+      text-align: left;
+      color: #fff;
+      position: relative;
+      font-size: 17px;
+    }
+
+    #profile-content h3 {
+      margin-top: 0;
+      margin-bottom: 20px;
+      font-size: 26px;
+      color: #00aaff;
+      text-align: center;
+    }
+
+    .profile-field {
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+      color: #fff;
+      justify-content: flex-start;
+      font-weight: normal;
+    }
+
+    .profile-label {
+      flex: 1;
+      text-align: left;
+      font-weight: bold;
+      color: #00aaff;
+      padding-right: 5px;
+      user-select: none;
+    }
+
+    .profile-colon {
+      width: 15px;
+      text-align: center;
+      color: #00aaff;
+      user-select: none;
+      font-weight: bold;
+    }
+
+    .profile-value {
+      flex: 2;
+      text-align: left;
+      color: #ddd;
+      word-break: break-word;
+    }
+
+    /* Close button */
+    #profile-close {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      background: none;
+      border: none;
+      color: #00aaff;
+      font-size: 26px;
+      cursor: pointer;
+      font-weight: bold;
+      line-height: 1;
+      user-select: none;
+    }
+
+    #profile-close:hover {
+      color: #0088cc;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>All Registered Students</h2>
+    <h4 id="total-count">Loading count...</h4>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Roll Number</th>
+          <th>Name</th>
+          <th>Email ID</th>
+          <th>Detail</th>
+          <th>Remove</th>
+        </tr>
+      </thead>
+      <tbody id="students-tbody">
+        <tr><td colspan="5">Loading...</td></tr>
+      </tbody>
+    </table>
+
+    <a href="./staff_dashboard.html" class="btn-back">⬅ Back to Dashboard</a>
+  </div>
+
+  <!-- Modal for Profile -->
+  <div id="profile-box" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+    <div id="profile-content">
+      <button id="profile-close" aria-label="Close Profile">&times;</button>
+      <h3 id="profile-title">Student Profile</h3>
+      <div class="profile-field">
+        <span class="profile-label">Name</span>
+        <span class="profile-colon">:</span>
+        <span id="profile-name" class="profile-value"></span>
+      </div>
+      <div class="profile-field">
+        <span class="profile-label">Roll</span>
+        <span class="profile-colon">:</span>
+        <span id="profile-roll" class="profile-value"></span>
+      </div>
+      <div class="profile-field">
+        <span class="profile-label">DOB</span>
+        <span class="profile-colon">:</span>
+        <span id="profile-dob" class="profile-value"></span>
+      </div>
+      <div class="profile-field">
+        <span class="profile-label">Email</span>
+        <span class="profile-colon">:</span>
+        <span id="profile-email" class="profile-value"></span>
+      </div>
+      <div class="profile-field">
+        <span class="profile-label">Photo Uploads</span>
+        <span class="profile-colon">:</span>
+        <span id="profile-photoUploads" class="profile-value"></span>
+      </div>
+      <div class="profile-field">
+        <span class="profile-label">Video Uploads</span>
+        <span class="profile-colon">:</span>
+        <span id="profile-videoUploads" class="profile-value"></span>
+      </div>
+    </div>
+  </div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    getDocs,
+    doc,
+    deleteDoc,
+    getDoc
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  import {
+    getStorage,
+    ref,
+    listAll,
+    getMetadata
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyB4YPV_7nCuxekwF61G4aXOVbJS5toYJcI",
+    authDomain: "media-portal-19014.firebaseapp.com",
+    projectId: "media-portal-19014",
+    storageBucket: "media-portal-19014.firebasestorage.app",
+    messagingSenderId: "91663666499",
+    appId: "1:91663666499:web:0ad1ef304d11b38008f3f6",
+    measurementId: "G-CB583TV24V"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const storage = getStorage(app);
+
+  async function loadStudents() {
+    const tableBody = document.querySelector("#students-tbody");
+    const countLabel = document.getElementById("total-count");
+    tableBody.innerHTML = "";
+    countLabel.textContent = "Loading...";
+
+    try {
+      const snapshot = await getDocs(collection(db, "approved_students"));
+      const total = snapshot.size;
+      countLabel.textContent = `Total Students: ${total}`;
+
+      if (total === 0) {
+        tableBody.innerHTML = '<tr><td colspan="5">No students found.</td></tr>';
+        return;
+      }
+
+      snapshot.forEach((doc) => {
+        const student = doc.data();
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+          <td>${student.roll || "-"}</td>
+          <td>${student.name || "-"}</td>
+          <td>${student.email || "-"}</td>
+          <td><button class="btn-detail" onclick="showDetails('${doc.id}')">Detail</button></td>
+          <td><button class="btn-remove" onclick="removeStudent('${doc.id}', '${student.name}')">Remove</button></td>
+        `;
+
+        tableBody.appendChild(tr);
+      });
+
+    } catch (err) {
+      console.error("Error loading students:", err);
+      tableBody.innerHTML = `<tr><td colspan="5">Error loading students</td></tr>`;
+      countLabel.textContent = "Failed to load students.";
+    }
+  }
+
+  window.removeStudent = async function (docId, name) {
+    if (confirm(`Are you sure you want to remove student: ${name}?`)) {
+      try {
+        await deleteDoc(doc(db, "approved_students", docId));
+        alert("Student removed successfully");
+        loadStudents();
+      } catch (err) {
+        console.error("Error removing student:", err);
+        alert("Failed to remove student");
+      }
+    }
+  };
+
+  async function countUploads(roll) {
+    if (!roll) return { photoCount: 0, videoCount: 0 };
+
+    const photoFolderRef = ref(storage, `student_uploads/photo/${roll}`);
+    const videoFolderRef = ref(storage, `student_uploads/video/${roll}`);
+
+    let photoCount = 0;
+    let videoCount = 0;
+
+    async function countFilesInFolder(folderRef, typePrefix) {
+      let count = 0;
+      try {
+        const listResult = await listAll(folderRef);
+
+        // Count files directly under this folder
+        for (const fileRef of listResult.items) {
+          const metadata = await getMetadata(fileRef);
+          if (metadata.contentType && metadata.contentType.startsWith(typePrefix)) {
+            count++;
+          }
+        }
+
+        // Count files inside subfolders
+        for (const subFolderRef of listResult.prefixes) {
+          const subList = await listAll(subFolderRef);
+          for (const fileRef of subList.items) {
+            const metadata = await getMetadata(fileRef);
+            if (metadata.contentType && metadata.contentType.startsWith(typePrefix)) {
+              count++;
+            }
+          }
+        }
+
+      } catch (err) {
+        // Folder might not exist or no files
+        // console.warn(`No ${typePrefix} files found or error:`, err);
+      }
+      return count;
+    }
+
+    photoCount = await countFilesInFolder(photoFolderRef, "image/");
+    videoCount = await countFilesInFolder(videoFolderRef, "video/");
+
+    return { photoCount, videoCount };
+  }
+
+  window.showDetails = async function (docId) {
+    try {
+      const docRef = doc(db, "approved_students", docId);
+      const docSnap = await getDoc(docRef);
+
+      if (!docSnap.exists()) {
+        alert("Student data not found.");
+        return;
+      }
+
+      const data = docSnap.data();
+
+      document.getElementById("profile-name").textContent = data.name || "-";
+      document.getElementById("profile-roll").textContent = data.roll || docId;
+      document.getElementById("profile-dob").textContent = data.dob || "-";
+      document.getElementById("profile-email").textContent = data.email || "-";
+
+      // Show loading placeholder while fetching counts
+      document.getElementById("profile-photoUploads").textContent = "Loading...";
+      document.getElementById("profile-videoUploads").textContent = "Loading...";
+
+      // Fetch photo/video counts from storage
+      const { photoCount, videoCount } = await countUploads(data.roll || docId);
+
+      document.getElementById("profile-photoUploads").textContent = photoCount;
+      document.getElementById("profile-videoUploads").textContent = videoCount;
+
+      // Show modal
+      document.getElementById("profile-box").classList.add("active");
+    } catch (err) {
+      console.error("Error showing profile:", err);
+      alert("Failed to load profile.");
+    }
+  };
+
+  // Close modal logic
+  document.getElementById("profile-close").addEventListener("click", () => {
+    document.getElementById("profile-box").classList.remove("active");
+  });
+
+  // Also close modal when clicking outside content
+  document.getElementById("profile-box").addEventListener("click", (e) => {
+    if (e.target === document.getElementById("profile-box")) {
+      document.getElementById("profile-box").classList.remove("active");
+    }
+  });
+
+  loadStudents();
+</script>
+</body>
+</html>
